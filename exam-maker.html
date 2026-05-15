@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>مولد الامتحانات</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
@@ -52,81 +53,17 @@ button:hover{background:#00f7ff;color:#0a0a0a;box-shadow:0 0 25px #00f7ff}
 <input type="text" id="lessonName" placeholder="مثال: الجهاز الهضمي">
 
 <label>أسئلة اختيار من متعدد</label>
-<textarea id="mcq" placeholder="كل سطر سؤال. مثال: 5+3=?<br>a)7 b)8 c)9"></textarea>
+<textarea id="mcq" placeholder="كل سطر سؤال. مثال: 5+3=?<br>a)7 b)8 c)9" rows="4"></textarea>
 
 <label>أسئلة صح وخطأ</label>
-<textarea id="tf" placeholder="كل سطر سؤال. مثال: الشمس تشرق من الغرب [صح/خطأ]"></textarea>
+<textarea id="tf" placeholder="كل سطر سؤال. مثال: الشمس تشرق من الغرب [صح/خطأ]" rows="3"></textarea>
 
 <label>أسئلة مقالي قصير</label>
-<textarea id="short"></textarea>
+<textarea id="short" rows="3"></textarea>
 
 <label>أسئلة مقالي طويل</label>
-<textarea id="long"></textarea>
+<textarea id="long" rows="3"></textarea>
 
 <div style="text-align:center;margin-top:20px">
 <button onclick="generateExam()">توليد الامتحان</button>
-<button onclick="window.print()">طباعة PDF</button>
-<button onclick="clearAll()">مسح</button>
-</div>
-</div>
-
-<div id="exam-preview"></div>
-</div>
-
-<script>
-function generateExam(){
-const grade=document.getElementById('grade').value;
-const subject=document.getElementById('subject').value;
-const lesson=document.getElementById('lessonName').value;
-
-if(!grade||!subject||!lesson){
-alert("املأ الصف والمادة واسم الدرس");
-return;
-}
-
-const mcq=document.getElementById('mcq').value.split('\n').filter(x=>x.trim());
-const tf=document.getElementById('tf').value.split('\n').filter(x=>x.trim());
-const short=document.getElementById('short').value.split('\n').filter(x=>x.trim());
-const long=document.getElementById('long').value.split('\n').filter(x=>x.trim());
-
-let html=`<h2>اختبار ${lesson}</h2>`;
-html+=`<div style="text-align:center;margin-bottom:20px;"><strong>الصف:</strong> ${grade} | <strong>المادة:</strong> ${subject}</div>`;
-
-let qNum=1;
-
-if(mcq.length>0){
-html+=`<h3 style="margin-top:30px;color:#0066cc;">أولاً: اختر الإجابة الصحيحة</h3>`;
-mcq.forEach(q=>{html+=`<div class="q"><strong>س${qNum++}:</strong> ${q}</div>`});
-}
-
-if(tf.length>0){
-html+=`<h3 style="margin-top:30px;color:#0066cc;">ثانياً: صح أم خطأ</h3>`;
-tf.forEach(q=>{html+=`<div class="q"><strong>س${qNum++}:</strong> ${q}</div>`});
-}
-
-if(short.length>0){
-html+=`<h3 style="margin-top:30px;color:#0066cc;">ثالثاً: أجب باختصار</h3>`;
-short.forEach(q=>{html+=`<div class="q"><strong>س${qNum++}:</strong> ${q}<br><br><br></div>`});
-}
-
-if(long.length>0){
-html+=`<h3 style="margin-top:30px;color:#0066cc;">رابعاً: أجب بالتفصيل</h3>`;
-long.forEach(q=>{html+=`<div class="q"><strong>س${qNum++}:</strong> ${q}<br><br><br><br></div>`});
-}
-
-document.getElementById('exam-preview').innerHTML=html;
-document.getElementById('exam-preview').style.display='block';
-window.scrollTo(0,document.body.scrollHeight);
-}
-
-function clearAll(){
-document.getElementById('mcq').value='';
-document.getElementById('tf').value='';
-document.getElementById('short').value='';
-document.getElementById('long').value='';
-document.getElementById('lessonName').value='';
-document.getElementById('exam-preview').style.display='none';
-}
-</script>
-</body>
-</html>
+<button onclick="
