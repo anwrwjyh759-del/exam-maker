@@ -1,69 +1,492 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>مولد الامتحانات</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Saying Singing</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif}
-body{background:#0a0a0a;color:#00f7ff;padding:20px}
-.container{max-width:1000px;margin:auto}
-h1{text-align:center;font-size:36px;text-shadow:0 0 20px #00f7ff;margin-bottom:30px}
-.box{background:rgba(0,0,0,0.8);border:2px solid #00f7ff;border-radius:10px;padding:25px;margin-bottom:20px}
-label{display:block;margin:10px 0 5px;font-weight:700}
-select,input,textarea{width:100%;padding:12px;background:#111;border:2px solid #00f7ff;color:#00f7ff;border-radius:6px;font-size:16px;margin-bottom:10px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px}
-button{background:transparent;color:#00f7ff;border:2px solid #00f7ff;padding:15px 40px;font-size:18px;font-weight:700;border-radius:6px;cursor:pointer;margin:10px 5px}
-button:hover{background:#00f7ff;color:#0a0a0a;box-shadow:0 0 25px #00f7ff}
-#exam-preview{background:white;color:black;padding:50px;margin-top:30px;border-radius:10px;display:none}
-.q{margin:25px 0;padding-bottom:15px;border-bottom:1px dashed #ccc}
-@media print{body{background:white;padding:0}.box,button{display:none}#exam-preview{display:block!important}}
+  :root {
+    --bg: #090b10;
+    --card: rgba(18, 22, 33, 0.86);
+    --card-border: rgba(255, 255, 255, 0.12);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --gold: #fbbf24;
+    --cyan: #38bdf8;
+    --green: #22c55e;
+    --rose: #fb7185;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+  html, body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); overflow-x: hidden; }
+
+  /* خلفية نيون سينمائية */
+  .bg-aura {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(circle at 18% 15%, rgba(56, 189, 248, 0.22), transparent 45%),
+      radial-gradient(circle at 82% 20%, rgba(251, 191, 36, 0.20), transparent 45%),
+      radial-gradient(circle at 50% 88%, rgba(168, 85, 247, 0.18), transparent 52%),
+      var(--bg);
+  }
+
+  .screen {
+    min-height: 100vh; width: 100%; max-width: 540px; margin: 0 auto;
+    padding: 20px 16px 40px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 16px;
+  }
+  .hidden { display: none !important; }
+
+  /* شاشة الترحيب */
+  .brand-hero { text-align: center; display: flex; flex-direction: column; gap: 6px; }
+  .brand-hero h1 {
+    margin: 0; font-size: clamp(36px, 9vw, 54px); font-weight: 950; letter-spacing: 0.5px;
+    background: linear-gradient(90deg, #fde68a, #f59e0b, #38bdf8);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    text-shadow: 0 10px 35px rgba(251, 191, 36, 0.22);
+  }
+  .brand-hero p { margin: 0; color: var(--muted); font-size: 13.5px; }
+
+  .stage-box {
+    width: 100%; aspect-ratio: 1 / 1; max-width: 390px;
+    border-radius: 30px; overflow: hidden; position: relative;
+    border: 1.5px solid rgba(251, 191, 36, 0.35);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.6), inset 0 0 30px rgba(255,255,255,0.06);
+    background: #f4efe3;
+  }
+  canvas { width: 100%; height: 100%; display: block; }
+
+  .hi-bubble {
+    position: absolute; top: 14px; right: 14px;
+    background: #ffffff; color: #0f172a; font-weight: 900; font-size: 15px;
+    padding: 7px 14px; border-radius: 999px; border: 2.5px solid #0f172a;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.22);
+    animation: hiFloat 1.8s ease-in-out infinite;
+  }
+  @keyframes hiFloat {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-6px) rotate(3deg); }
+  }
+
+  .google-btn {
+    width: 100%; max-width: 390px; padding: 14px 18px; border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.25);
+    background: linear-gradient(135deg, #ffffff, #e2e8f0);
+    color: #0f172a; font-size: 16px; font-weight: 900; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+    transition: transform 0.15s ease;
+  }
+  .google-btn:active { transform: scale(0.98); }
+
+  /* شاشة التصويت بعد الدخول */
+  .app-top {
+    width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    background: var(--card); border: 1px solid var(--card-border); border-radius: 18px;
+    padding: 10px 14px; backdrop-filter: blur(14px);
+  }
+  .app-title { font-weight: 950; font-size: 17px; color: var(--gold); }
+  .user-box { display: flex; align-items: center; gap: 8px; font-size: 12.5px; }
+  .user-box img { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--gold); object-fit: cover; }
+
+  .glass-card {
+    width: 100%; background: var(--card); border: 1px solid var(--card-border);
+    border-radius: 24px; padding: 20px 16px; backdrop-filter: blur(16px);
+    display: flex; flex-direction: column; gap: 14px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+  }
+  .question-text {
+    margin: 0; text-align: center; font-size: clamp(19px, 5vw, 24px);
+    font-weight: 900; color: #fff; line-height: 1.45;
+  }
+  .leader-chip {
+    align-self: center; padding: 5px 12px; border-radius: 999px;
+    background: rgba(251, 191, 36, 0.14); border: 1px solid rgba(251, 191, 36, 0.45);
+    color: var(--gold); font-size: 12.5px; font-weight: 800;
+  }
+
+  .choices { display: flex; flex-direction: column; gap: 10px; }
+  .choice-btn {
+    width: 100%; text-align: right; padding: 15px 16px; border-radius: 16px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.14);
+    color: #fff; cursor: pointer; display: flex; flex-direction: column; gap: 8px;
+    transition: all 0.18s ease;
+  }
+  .choice-btn:hover { border-color: var(--cyan); transform: translateY(-1px); }
+  .choice-btn.selected { border-color: var(--green); background: rgba(34, 197, 94, 0.14); }
+  .choice-btn.top-pick { box-shadow: 0 0 0 1.5px var(--gold); }
+
+  .choice-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .choice-label { font-size: 15.5px; font-weight: 800; }
+  .count-badge {
+    min-width: 34px; text-align: center; padding: 3px 10px; border-radius: 999px;
+    background: rgba(251, 191, 36, 0.18); border: 1px solid rgba(251, 191, 36, 0.45);
+    color: var(--gold); font-weight: 900; font-size: 14px;
+  }
+  .meter { width: 100%; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
+  .meter > i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--cyan), var(--gold)); transition: width 0.35s ease; }
+
+  .empty-state {
+    text-align: center; color: var(--muted); padding: 26px 12px;
+    border: 1px dashed rgba(255,255,255,0.18); border-radius: 16px; font-size: 14px;
+  }
+
+  /* لوحة الأدمن لموبايلك فقط */
+  .admin-card {
+    width: 100%; background: rgba(15, 23, 42, 0.92);
+    border: 1.5px solid rgba(251, 191, 36, 0.45); border-radius: 22px;
+    padding: 16px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .admin-card h3 { margin: 0; font-size: 15px; color: var(--gold); }
+  .admin-card input {
+    width: 100%; padding: 11px 12px; border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.16); background: #090c14; color: #fff; font-size: 14px;
+  }
+  .btn { padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.18); background: #1e293b; color: #fff; font-weight: 800; font-size: 13px; cursor: pointer; }
+  .btn.gold { background: #d97706; border-color: #fbbf24; color: #fff; }
+  .btn.danger { background: #991b1b; border-color: #f87171; }
+  .admin-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .voters-box { display: flex; flex-direction: column; gap: 6px; max-height: 210px; overflow-y: auto; }
+  .voter-line { font-size: 12px; background: rgba(255,255,255,0.04); border-radius: 10px; padding: 8px 10px; display: flex; justify-content: space-between; gap: 8px; }
+  .status { text-align: center; font-size: 13px; color: #4ade80; min-height: 18px; }
+  .status.err { color: var(--rose); }
 </style>
 </head>
 <body>
-<div class="container">
-<h1>مولد الامتحانات</h1>
+<div class="bg-aura"></div>
 
-<div class="box">
-<div class="grid">
-<div>
-<label>الصف</label>
-<select id="grade">
-<option value="">اختر الصف</option>
-<option value="الصف الرابع الابتدائي">رابعة ابتدائي</option>
-<option value="الصف الخامس الابتدائي">خامسة ابتدائي</option>
-<option value="الصف السادس الابتدائي">سادسة ابتدائي</option>
-</select>
-</div>
-<div>
-<label>المادة</label>
-<select id="subject">
-<option value="">اختر المادة</option>
-<option value="اللغة العربية">عربي</option>
-<option value="الرياضيات">رياضيات</option>
-<option value="العلوم">علوم</option>
-<option value="الدراسات">دراسات</option>
-</select>
-</div>
-</div>
+<!-- شاشة الترحيب قبل الدخول -->
+<section class="screen" id="welcomeScreen">
+  <div class="brand-hero">
+    <h1>Saying Singing</h1>
+    <p>تصويت الأغنية اليومية بالأمثال</p>
+  </div>
 
-<h3>أضف أسئلة الدرس هنا</h3>
-<label>اسم الدرس</label>
-<input type="text" id="lessonName" placeholder="مثال: الجهاز الهضمي">
+  <div class="stage-box">
+    <div class="hi-bubble">هاي! 👋</div>
+    <canvas id="welcomeCanvas" width="780" height="780"></canvas>
+  </div>
 
-<label>أسئلة اختيار من متعدد</label>
-<textarea id="mcq" placeholder="كل سطر سؤال. مثال: 5+3=?<br>a)7 b)8 c)9" rows="4"></textarea>
+  <button class="google-btn" id="googleLoginBtn" type="button">
+    <span>سجل الدخول بجوجل</span>
+  </button>
+  <div class="status" id="welcomeStatus"></div>
+</section>
 
-<label>أسئلة صح وخطأ</label>
-<textarea id="tf" placeholder="كل سطر سؤال. مثال: الشمس تشرق من الغرب [صح/خطأ]" rows="3"></textarea>
+<!-- الصفحة الفاضية بعد الدخول -->
+<section class="screen hidden" id="pollScreen">
+  <header class="app-top">
+    <div class="app-title">Saying Singing</div>
+    <div class="user-box">
+      <img id="userAvatar" src="" alt="" class="hidden" referrerpolicy="no-referrer" />
+      <span id="userName"></span>
+      <button class="btn danger" id="logoutBtn" type="button">خروج</button>
+    </div>
+  </header>
 
-<label>أسئلة مقالي قصير</label>
-<textarea id="short" rows="3"></textarea>
+  <main class="glass-card">
+    <h2 class="question-text" id="questionDisplay">تختاروا مثل إيه نغنيه المرة الجاية؟</h2>
+    <div class="leader-chip" id="leaderDisplay">بانتظار نشر اختيارات اليوم</div>
+    <div class="choices" id="choicesContainer"></div>
+    <div class="status" id="pollStatus"></div>
+  </main>
 
-<label>أسئلة مقالي طويل</label>
-<textarea id="long" rows="3"></textarea>
+  <!-- لوحة الأدمن لموبايلك فقط -->
+  <section class="admin-card hidden" id="adminPanel">
+    <h3>لوحة الأدمن (موبايلك فقط)</h3>
+    <input id="qInput" type="text" value="تختاروا مثل إيه نغنيه المرة الجاية؟" placeholder="السؤال..." />
+    <input id="opt1Input" type="text" placeholder="الاختيار الأول (اتركه فاضي لإخفاء)" />
+    <input id="opt2Input" type="text" placeholder="الاختيار الثاني (اتركه فاضي لإخفاء)" />
+    <input id="opt3Input" type="text" placeholder="الاختيار الثالث (اتركه فاضي لإخفاء)" />
+    <div class="admin-row">
+      <button class="btn gold" id="publishPollBtn" type="button">نشر السؤال والاختيارات</button>
+      <button class="btn danger" id="clearVotesBtn" type="button">تصفير الأصوات لجولة جديدة</button>
+    </div>
+    <div class="voters-box" id="votersContainer"></div>
+  </section>
+</section>
 
-<div style="text-align:center;margin-top:20px">
-<button onclick="generateExam()">توليد الامتحان</button>
-<button onclick="
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+  import { getDatabase, ref, set, onValue, remove, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-database.js";
+
+  // حط إيميلك هنا عشان لوحة الأدمن تظهر على موبايلك فقط
+  const ADMIN_EMAIL = "anwrwjyh759@gmail.com";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDsMW4Rfb1mK3wUqPMIC0DW8Y7ahDHx79M",
+    authDomain: "saying-singing.firebaseapp.com",
+    databaseURL: "https://saying-singing-default-rtdb.firebaseio.com",
+    projectId: "saying-singing",
+    storageBucket: "saying-singing.firebasestorage.app",
+    messagingSenderId: "1021654523580",
+    appId: "1:1021654523580:web:5d2f1a43419b3efa157ab9",
+    measurementId: "G-F30J86V6VR"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getDatabase(app);
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+
+  const welcomeScreen = document.getElementById("welcomeScreen");
+  const pollScreen = document.getElementById("pollScreen");
+  const welcomeStatus = document.getElementById("welcomeStatus");
+  const pollStatus = document.getElementById("pollStatus");
+  const questionDisplay = document.getElementById("questionDisplay");
+  const leaderDisplay = document.getElementById("leaderDisplay");
+  const choicesContainer = document.getElementById("choicesContainer");
+  const adminPanel = document.getElementById("adminPanel");
+  const votersContainer = document.getElementById("votersContainer");
+  const userNameEl = document.getElementById("userName");
+  const userAvatarEl = document.getElementById("userAvatar");
+
+  const qInput = document.getElementById("qInput");
+  const opt1Input = document.getElementById("opt1Input");
+  const opt2Input = document.getElementById("opt2Input");
+  const opt3Input = document.getElementById("opt3Input");
+
+  let currentUser = null;
+  let pollConfig = { question: "تختاروا مثل إيه نغنيه المرة الجاية؟", options: [] };
+  let votesMap = {};
+  let lastVoteMs = 0;
+
+  function clean(v, max = 140) {
+    return String(v || "").replace(/[<>]/g, "").trim().slice(0, max);
+  }
+  function isAdmin(user) {
+    return !!(user && ADMIN_EMAIL && user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
+  }
+
+  document.getElementById("googleLoginBtn").onclick = async () => {
+    try {
+      welcomeStatus.textContent = "جاري فتح تسجيل الدخول...";
+      await signInWithPopup(auth, provider);
+    } catch (e) {
+      welcomeStatus.className = "status err";
+      welcomeStatus.textContent = "تعذر الدخول: " + (e?.message || "فعّل Google Auth في Firebase");
+    }
+  };
+  document.getElementById("logoutBtn").onclick = () => signOut(auth);
+
+  function renderPoll() {
+    const q = clean(pollConfig.question, 160) || "تختاروا مثل إيه نغنيه المرة الجاية؟";
+    questionDisplay.textContent = q;
+
+    const opts = Array.isArray(pollConfig.options) ? pollConfig.options.filter(o => o && o.text) : [];
+    const entries = Object.entries(votesMap || {});
+    const counts = {};
+    opts.forEach(o => counts[o.id] = 0);
+    entries.forEach(([, v]) => {
+      if (v && counts[v.optionId] !== undefined) counts[v.optionId]++;
+    });
+
+    if (!opts.length) {
+      leaderDisplay.textContent = "الصفحة فاضية — بانتظار كتابة 3 اختيارات من الأدمن";
+      choicesContainer.innerHTML = `<div class="empty-state">لا توجد اختيارات منشورة حالياً.</div>`;
+      return;
+    }
+
+    let topOpt = opts[0];
+    for (const o of opts) {
+      if ((counts[o.id] || 0) > (counts[topOpt.id] || 0)) topOpt = o;
+    }
+    const total = entries.length;
+    leaderDisplay.textContent = total
+      ? `الأعلى حتى الآن: ${topOpt.text} (${counts[topOpt.id] || 0})`
+      : "ابدأ التصويت باختيار مثل";
+
+    const myVoteId = currentUser ? votesMap[currentUser.uid]?.optionId : null;
+    choicesContainer.innerHTML = "";
+
+    opts.forEach(opt => {
+      const c = counts[opt.id] || 0;
+      const pct = total ? Math.round((c / total) * 100) : 0;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "choice-btn" + (myVoteId === opt.id ? " selected" : "") + (total && topOpt.id === opt.id ? " top-pick" : "");
+      btn.innerHTML = `
+        <div class="choice-row">
+          <span class="choice-label">${clean(opt.text, 120)}</span>
+          <span class="count-badge">${c}</span>
+        </div>
+        <div class="meter"><i style="width:${pct}%"></i></div>
+      `;
+      btn.onclick = () => vote(opt.id);
+      choicesContainer.appendChild(btn);
+    });
+
+    if (isAdmin(currentUser)) {
+      votersContainer.innerHTML = entries.map(([uid, v]) => {
+        const picked = opts.find(o => o.id === v.optionId)?.text || v.optionId;
+        return `<div class="voter-line"><strong>${clean(v.userName, 40)}</strong><span>${clean(picked, 80)}</span></div>`;
+      }).join("") || `<div class="voter-line">لا يوجد مصوّتون بعد.</div>`;
+    }
+  }
+
+  async function vote(optionId) {
+    if (!currentUser) {
+      pollStatus.className = "status err";
+      pollStatus.textContent = "سجّل دخول بجوجل أولاً للتصويت.";
+      return;
+    }
+    if (Date.now() - lastVoteMs < 2000) return;
+    try {
+      await set(ref(db, `saying_singing_poll/votes/${currentUser.uid}`), {
+        uid: currentUser.uid,
+        userName: clean(currentUser.displayName || "مستخدم جوجل", 45),
+        userEmail: clean(currentUser.email || "", 90),
+        optionId,
+        votedAt: serverTimestamp()
+      });
+      lastVoteMs = Date.now();
+      pollStatus.className = "status";
+      pollStatus.textContent = "تم تسجيل صوتك بنجاح.";
+    } catch (e) {
+      pollStatus.className = "status err";
+      pollStatus.textContent = "تعذر التصويت: " + (e?.message || "راجع قواعد RTDB");
+    }
+  }
+
+  document.getElementById("publishPollBtn").onclick = async () => {
+    if (!isAdmin(currentUser)) return;
+    const question = clean(qInput.value, 160) || "تختاروا مثل إيه نغنيه المرة الجاية؟";
+    const rawOpts = [opt1Input.value, opt2Input.value, opt3Input.value].map(s => clean(s, 120)).filter(Boolean);
+    const options = rawOpts.map((text, idx) => ({ id: `opt_${idx + 1}`, text }));
+    try {
+      await set(ref(db, "saying_singing_poll/config"), {
+        question,
+        options,
+        updatedAt: serverTimestamp()
+      });
+      pollStatus.className = "status";
+      pollStatus.textContent = "تم نشر السؤال والاختيارات.";
+    } catch (e) {
+      pollStatus.className = "status err";
+      pollStatus.textContent = "فشل النشر: " + (e?.message || "");
+    }
+  };
+
+  document.getElementById("clearVotesBtn").onclick = async () => {
+    if (!isAdmin(currentUser)) return;
+    try {
+      await remove(ref(db, "saying_singing_poll/votes"));
+      pollStatus.className = "status";
+      pollStatus.textContent = "تم تصفير الأصوات لجولة جديدة.";
+    } catch (e) {
+      pollStatus.className = "status err";
+      pollStatus.textContent = "فشل التصفير: " + (e?.message || "");
+    }
+  };
+
+  onValue(ref(db, "saying_singing_poll/config"), (snap) => {
+    const val = snap.val();
+    if (val) {
+      pollConfig = val;
+      if (isAdmin(currentUser)) {
+        qInput.value = val.question || "تختاروا مثل إيه نغنيه المرة الجاية؟";
+        opt1Input.value = val.options?.[0]?.text || "";
+        opt2Input.value = val.options?.[1]?.text || "";
+        opt3Input.value = val.options?.[2]?.text || "";
+      }
+    }
+    renderPoll();
+  });
+
+  onValue(ref(db, "saying_singing_poll/votes"), (snap) => {
+    votesMap = snap.val() || {};
+    renderPoll();
+  });
+
+  onAuthStateChanged(auth, (user) => {
+    currentUser = user;
+    if (!user) {
+      welcomeScreen.classList.remove("hidden");
+      pollScreen.classList.add("hidden");
+      adminPanel.classList.add("hidden");
+      return;
+    }
+    welcomeScreen.classList.add("hidden");
+    pollScreen.classList.remove("hidden");
+    userNameEl.textContent = clean(user.displayName || "مستخدم", 30);
+    if (user.photoURL) {
+      userAvatarEl.src = user.photoURL;
+      userAvatarEl.classList.remove("hidden");
+    } else {
+      userAvatarEl.classList.add("hidden");
+    }
+    adminPanel.classList.toggle("hidden", !isAdmin(user));
+    renderPoll();
+  });
+
+  // رسم الدب القطبي والكناري متحركين للترحيب (بدون حمار)
+  const wCanvas = document.getElementById("welcomeCanvas");
+  const wCtx = wCanvas.getContext("2d");
+
+  function drawWelcomeScene(now) {
+    const t = now / 1000;
+    const W = wCanvas.width, H = wCanvas.height;
+    wCtx.fillStyle = "#f4efe3";
+    wCtx.fillRect(0, 0, W, H);
+
+    // أشعة خلفية ناعمة
+    for (let i = 0; i < 16; i++) {
+      const a0 = (i / 16) * Math.PI * 2 + t * 0.1;
+      const a1 = ((i + 0.5) / 16) * Math.PI * 2 + t * 0.1;
+      wCtx.fillStyle = i % 2 === 0 ? "#88c0c4" : "#6ca7ab";
+      wCtx.beginPath();
+      wCtx.moveTo(W / 2, H / 2);
+      wCtx.arc(W / 2, H / 2, W * 0.72, a0, a1);
+      wCtx.closePath();
+      wCtx.fill();
+    }
+
+    // الدب القطبي بالنظارة والسترة
+    const bearWave = Math.sin(t * 3.2) * 8;
+    wCtx.save();
+    wCtx.translate(W * 0.38, H * 0.64 + bearWave * 0.4);
+    wCtx.fillStyle = "#a3e635"; wCtx.strokeStyle = "#111827"; wCtx.lineWidth = 10;
+    wCtx.beginPath(); wCtx.roundRect(-145, -10, 290, 260, 95); wCtx.fill(); wCtx.stroke();
+    wCtx.strokeStyle = "#fef08a"; wCtx.lineWidth = 12;
+    wCtx.beginPath(); wCtx.moveTo(-115, 65); wCtx.lineTo(115, 65); wCtx.moveTo(-115, 135); wCtx.lineTo(115, 135); wCtx.stroke();
+
+    wCtx.fillStyle = "#f8fafc"; wCtx.strokeStyle = "#111827"; wCtx.lineWidth = 10;
+    wCtx.beginPath(); wCtx.arc(-92, -172, 34, 0, Math.PI * 2); wCtx.arc(92, -172, 34, 0, Math.PI * 2); wCtx.fill(); wCtx.stroke();
+    wCtx.beginPath(); wCtx.ellipse(0, -96, 126, 120, 0, 0, Math.PI * 2); wCtx.fill(); wCtx.stroke();
+
+    wCtx.fillStyle = "#111827";
+    wCtx.beginPath(); wCtx.roundRect(-96, -136, 86, 48, 12); wCtx.roundRect(12, -136, 86, 48, 12); wCtx.fill();
+    wCtx.fillRect(-16, -122, 32, 12);
+    wCtx.beginPath(); wCtx.ellipse(22, -62, 32, 20, 0, 0, Math.PI * 2); wCtx.fill();
+    wCtx.strokeStyle = "#111827"; wCtx.lineWidth = 7;
+    wCtx.beginPath(); wCtx.arc(10, -34, 40, 0.15, Math.PI - 0.25); wCtx.stroke();
+    wCtx.restore();
+
+    // الكناري الأصفر بالخوذة الوردية يحيي
+    const canaryJump = Math.abs(Math.sin(t * 4.2)) * 18;
+    const blink = (t % 3.5) > 3.3;
+    wCtx.save();
+    wCtx.translate(W * 0.71, H * 0.54 - canaryJump);
+    wCtx.rotate(Math.sin(t * 3.5) * 0.06);
+    wCtx.fillStyle = "#facc15"; wCtx.strokeStyle = "#111827"; wCtx.lineWidth = 9;
+    wCtx.beginPath(); wCtx.ellipse(0, 12, 92, 104, 0, 0, Math.PI * 2); wCtx.fill(); wCtx.stroke();
+    wCtx.fillStyle = "#f472b6";
+    wCtx.beginPath(); wCtx.arc(0, -64, 74, Math.PI, Math.PI * 2); wCtx.closePath(); wCtx.fill(); wCtx.stroke();
+    if (blink) {
+      wCtx.strokeStyle = "#111827"; wCtx.lineWidth = 8;
+      wCtx.beginPath(); wCtx.moveTo(-48, -20); wCtx.lineTo(-10, -20); wCtx.moveTo(16, -20); wCtx.lineTo(54, -20); wCtx.stroke();
+    } else {
+      wCtx.fillStyle = "#fff"; wCtx.beginPath(); wCtx.arc(-28, -20, 25, 0, Math.PI * 2); wCtx.arc(32, -20, 25, 0, Math.PI * 2); wCtx.fill(); wCtx.stroke();
+      wCtx.fillStyle = "#111827"; wCtx.beginPath(); wCtx.arc(-25, -20, 10, 0, Math.PI * 2); wCtx.arc(32, -20, 10, 0, Math.PI * 2); wCtx.fill();
+    }
+    wCtx.fillStyle = "#fb923c";
+    wCtx.beginPath(); wCtx.moveTo(-18, 10); wCtx.lineTo(24, 10); wCtx.lineTo(4, 38); wCtx.closePath(); wCtx.fill(); wCtx.stroke();
+    wCtx.restore();
+
+    requestAnimationFrame(drawWelcomeScene);
+  }
+  requestAnimationFrame(drawWelcomeScene);
+</script>
+</body>
+</html>
